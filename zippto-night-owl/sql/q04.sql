@@ -1,0 +1,1 @@
+SELECT band, round(avg(gmv),2) FROM launch GROUP BY band;

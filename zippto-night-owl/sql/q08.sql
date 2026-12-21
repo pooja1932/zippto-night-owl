@@ -1,0 +1,1 @@
+SELECT round(100*avg(n>=2),4) FROM (SELECT customer_id,count(*) AS n FROM launch WHERE hr<4 GROUP BY customer_id);

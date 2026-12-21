@@ -1,0 +1,1 @@
+SELECT city, round(sum(gmv-refund),2) AS net_gmv FROM launch GROUP BY city ORDER BY net_gmv DESC;

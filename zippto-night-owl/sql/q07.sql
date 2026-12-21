@@ -1,0 +1,1 @@
+SELECT city, round(cm/n,2) FROM margins WHERE band='Night' ORDER BY cm/n LIMIT 1;

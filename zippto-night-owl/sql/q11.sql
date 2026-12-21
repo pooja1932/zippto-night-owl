@@ -1,0 +1,1 @@
+SELECT count(*) FROM raw WHERE created_at LIKE '%Z';

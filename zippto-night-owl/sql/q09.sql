@@ -1,0 +1,1 @@
+SELECT band, round(100*sum(refund)/sum(gmv),4) FROM launch GROUP BY band;

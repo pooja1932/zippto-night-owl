@@ -1,0 +1,1 @@
+SELECT round(100.0*avg(hr<4),4) FROM launch;

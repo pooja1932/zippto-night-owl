@@ -1,0 +1,1 @@
+SELECT band, round(sum(cm)/sum(n),2) FROM margins GROUP BY band;

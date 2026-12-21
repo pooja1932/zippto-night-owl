@@ -1,0 +1,1 @@
+SELECT band, round(100*avg(timely),4) FROM launch GROUP BY band;

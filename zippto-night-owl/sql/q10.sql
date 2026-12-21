@@ -1,0 +1,1 @@
+SELECT count(*)-count(DISTINCT order_id) FROM raw;
