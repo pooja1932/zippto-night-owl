@@ -2,5 +2,10 @@ data/*.zip
 data/*.csv
 .venv/
 __pycache__/
+*.py[cod]
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
 .streamlit/secrets.toml
 .env

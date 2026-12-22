@@ -15,7 +15,7 @@ SQLite • v1.1 • All times IST. Night covers midnight up to but excluding 04:
 | 9 | Refunded GMV • % | Day 1.8104 · Night 2.7188 | `SELECT band, round(100*sum(refund)/sum(gmv),4) FROM launch GROUP BY band` |
 | 10 | Duplicate rows • all statuses | 3702 | `SELECT count(*)-count(DISTINCT order_id) FROM raw` |
 | 11 | Raw UTC rows | 102224 | `SELECT count(*) FROM raw WHERE created_at LIKE '%Z'` |
-| 12 | Orders per assigned user • free, control, lift % | 0.746706 0.650129 14.855 | `WITH rates_by_group AS ( SELECT experiment_group, 1.0*count(l.order_id)/count(DISTINCT a.customer_id) AS rate FROM assignment a LEFT JOIN launch l ON a.customer_id=l.customer_id AND l.hr<4 GROUP BY experiment_group) SELECT round(f.rate,6), round(c.rate,6), round(100*(f.rate/c.rate-1),4) FROM rates_by_group f CROSS JOIN rates_by_group c WHERE f.experiment_group='free_delivery' AND c.experiment_group='control'` |
+| 12 | Orders per assigned user • free, control, lift % | 0.746706 0.650129 14.8550% | `WITH rates_by_group AS ( SELECT experiment_group, 1.0*count(l.order_id)/count(DISTINCT a.customer_id) AS rate FROM assignment a LEFT JOIN launch l ON a.customer_id=l.customer_id AND l.hr<4 GROUP BY experiment_group) SELECT round(f.rate,6), round(c.rate,6), round(100*(f.rate/c.rate-1),4) FROM rates_by_group f CROSS JOIN rates_by_group c WHERE f.experiment_group='free_delivery' AND c.experiment_group='control'` |
 
 ## How to reproduce
 

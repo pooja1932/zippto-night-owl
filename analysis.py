@@ -2,7 +2,8 @@ import csv, json, sqlite3
 from pathlib import Path
 import io, zipfile
 root=Path(__file__).resolve().parent
-archive=zipfile.ZipFile(root/'data/source.zip')
+from dataset import source
+archive=zipfile.ZipFile(source(root))
 db = sqlite3.connect(':memory:')
 def query(sql):
     return db.execute(sql).fetchall()
@@ -90,7 +91,10 @@ if __name__ == '__main__':
     for i,(title,sql) in enumerate(questions,1):
         result=query(sql)
         print(i,result)
-        answer=' · '.join(' '.join(map(str,row)) for row in result)
+        if i==12:
+            answer=' · '.join(f'{r[0]:.6f} {r[1]:.6f} {r[2]:.4f}%' for r in result)
+        else:
+            answer=' · '.join(' '.join(map(str,row)) for row in result)
         report.append(f"| {i} | {title} | {answer} | `{' '.join(sql.split())}` |")
     report.extend(['','## How to reproduce','',
     'Run `python analysis.py` from the project folder with data/source.zip present. The script loads the raw tables and rebuilds this report. Refunds reduce net GMV. The cost sheet defines revenue as 22% of (GMV − discount) plus delivery fee. Q12 includes assigned users with zero orders and uses unrounded rates for lift.',
