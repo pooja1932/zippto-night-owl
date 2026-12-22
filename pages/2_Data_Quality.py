@@ -2,6 +2,8 @@ import streamlit as st
 from audit_metrics import metrics
 
 st.set_page_config(page_title="Data quality",layout="wide")
+from design import shell, bars, waterfall
+shell()
 st.caption("NIGHT OWL   /   ALL 16 WEEKS")
 st.title("From raw rows to delivered orders")
 audit,changes,matched,frame,*_=metrics()

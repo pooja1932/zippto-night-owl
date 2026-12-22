@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 from ask_data import answer
 st.set_page_config(page_title="Night Owl | Ask the data",layout="wide")
+from design import shell, bars, waterfall
+shell()
 st.caption("Zippto  /  LOCAL DATA CHAT")
 st.title("Ask the data")
 st.write("Explore delivered orders from 28 Sep to 22 Nov 2026 IST. Type Q1 through Q12 for the official question periods.")
@@ -12,8 +14,8 @@ with st.expander("What can I ask?"):
 history=st.session_state.setdefault('data_history',[])
 choices=['Worst night margin by city','Compare day and night AOV','Night repeat rate','Q12']
 prompt=None
-for col,choice in zip(st.columns(4),choices):
-    if col.button(choice):prompt=choice
+for col,choice in zip(st.columns(2)+st.columns(2),choices):
+    if col.button(choice,width='stretch'):prompt=choice
 if st.button('Clear conversation'):
     history.clear()
 typed=st.chat_input('Try “How many night orders in Mumbai?”',max_chars=240)

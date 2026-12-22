@@ -2,6 +2,8 @@ import streamlit as st
 from experiment import calculate
 
 st.set_page_config(page_title="Night Owl | Experiment",layout="wide")
+from design import shell, bars, waterfall
+shell()
 st.title("Did free delivery pay off?")
 st.caption("Night deliveries • 28 September – 22 November 2026 • Full experiment, independent of overview filters")
 @st.cache_data
@@ -22,7 +24,8 @@ def table(frame):
 table(r.iloc[:6])
 st.subheader("Did the lift last?")
 weekly=r.iloc[7:].set_index('Measure')
-st.line_chart(weekly[['Control','Free delivery']],y_label='Night orders per assigned user')
+st.caption('Night orders per assigned user')
+bars(weekly[['Control','Free delivery']],lines=True)
 st.write("The weekly gap shrank. The first row below compares weeks 5–8 with weeks 1–4 using each user’s change. This is consistent with novelty fading. Eight weeks cannot establish the reason or long-term retention.")
 table(r.iloc[6:])
 with st.expander("Methods and limitations"):

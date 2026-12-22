@@ -3,6 +3,8 @@ import pandas as pd
 from growth import load_bonus,forecast
 
 st.set_page_config(page_title="Night Owl | Forecast",layout="wide")
+from design import shell, bars, waterfall
+shell()
 *_,y=load_bonus()
 scores,tests,out=forecast(y)
 st.caption("OPERATIONS  /  FOUR CITIES  /  00:00–03:59 IST")
@@ -14,8 +16,8 @@ b.metric("Four-week total",f"{out.Forecast.sum():,}")
 c.metric("Selected baseline",scores.index[0])
 chart=pd.concat([y.rename('Observed'),out.Forecast]).to_frame('Orders')
 chart['Period']=['Observed']*len(y)+['Forecast']*len(out)
-chart.index=chart.index.strftime('%Y-%m-%d')
-st.bar_chart(chart.pivot(columns='Period',values='Orders'),stack=True,y_label='Orders',x_label='Week starting')
+chart.index=chart.index.strftime('%d %b')
+bars(chart.pivot(columns='Period',values='Orders')[['Observed','Forecast']],mode='stack')
 out.index=out.index.strftime('%Y-%m-%d')
 out.index.name='Monday'
 st.dataframe(out)
