@@ -96,6 +96,7 @@ CLEAN_SQL_INFO = (
 
 
 def words(text: str) -> list[str]:
+    """Lowercase and split text into alphanumeric tokens for local matching."""
     return re.findall(r'[a-z0-9]+', (text or '').lower())
 
 
@@ -104,6 +105,12 @@ def _normalize(text: str) -> str:
 
 
 def classify(text: str) -> str | None:
+    """Match a user question to a metric key using local TF-IDF cosine similarity.
+
+    Avoids any external LLM/API dependency and returns ``None`` when the best
+    similarity score falls below ``0.24`` so unsupported questions are rejected
+    rather than mapped to an arbitrary metric.
+    """
     docs = [(k, words(t)) for k, items in EXAMPLES.items() for t in items]
     df = Counter(w for _, doc in docs for w in set(doc))
 
@@ -122,6 +129,11 @@ def classify(text: str) -> str | None:
 
 @st.cache_resource
 def database():
+    """Return a cached read-only copy of the cleaned SQLite database.
+
+    ``PRAGMA query_only=ON`` enforces read-only access at the database engine
+    level as defense-in-depth alongside template-only SQL generation.
+    """
     import sqlite3
     source = runpy.run_path(str(Path(__file__).with_name('analysis.py')))['db']
     db = sqlite3.connect(':memory:', check_same_thread=False)
@@ -138,6 +150,12 @@ def _experiment_summary():
 
 
 def _unrounded_q12():
+    """Return unrounded ``(free_rate, control_rate, lift_pct)`` for Q12.
+
+    Uses ``LEFT JOIN`` from ``assignment`` so zero-order assigned users remain
+    in each denominator, and skips SQL rounding so callers never round an
+    already-rounded percentage (e.g., ``14.8549978%`` -> ``14.85%``, not ``14.86%``).
+    """
     sql = """
     WITH rates_by_group AS (
       SELECT experiment_group, 1.0*count(l.order_id)/count(DISTINCT a.customer_id) AS rate
@@ -661,7 +679,19 @@ def _build_city_compare_response(cityset: list[str], band: str) -> dict:
 
 
 def ask(text: str, previous=None) -> dict:
-    """Route a natural-language question to a validated local analytics response."""
+    """Route a plain-English question to a validated local analytics response.
+
+    Evaluation order:
+    1. Reject empty input, arbitrary SQL-like payloads, and unknown cities.
+    2. Match explicit competition questions (``Q1``–``Q12``).
+    3. Match high-priority domain intents (recommendation, forecast, loss
+       drivers, free-delivery experiment, and data quality).
+    4. Extract city, hour band, comparison flags, and metric key (TF-IDF plus
+       explicit phrase overrides).
+    5. Carry forward missing scope from ``previous`` for conversational follow-ups.
+    6. Execute only developer-approved read-only SQLite templates or reuse
+       shared Python modules (``audit_metrics``, ``experiment``, ``growth``).
+    """
     raw = (text or '').strip()
     if not raw:
         return {

@@ -1,11 +1,41 @@
+"""Core SQLite data pipeline and official Q1–Q12 queries for Zippto Night Owl.
+
+Importing or executing this module loads the raw v1.1 archive into an in-memory
+SQLite database and builds three cleaned analytical layers:
+
+1. ``events``: Raw rows with canonical city names from the store master, UTC
+   timestamps (ending in ``Z``) converted to IST (+05:30), and duplicates
+   collapsed *after* normalization. Normalizing first ensures identical orders
+   written with city aliases or different timezone encodings merge cleanly, and
+   prevents UTC orders from being misclassified across the 00:00–03:59 IST night
+   window or the 28 September 2026 launch boundary.
+2. ``clean``: Delivered, non-test orders with separate negative refund rows
+   (``*-R``) linked back to their original parent order ID. Linking refunds as
+   an attribute keeps delivered order counts accurate while letting Net GMV and
+   refund rate reflect refunded value.
+3. ``launch`` + ``fixed`` + ``margins``: Post-launch orders joined with hourly
+   rider rates and the cost sheet. Contribution margin is computed as
+   ``goods_margin * (gmv - discount) + delivery_fee - rider_cost - packaging``.
+   Nightly fixed dark-store charges are aggregated in the ``fixed`` view across
+   every night-enabled store and every scheduled launch date—including nights
+   with zero orders—so fixed costs are neither dropped nor double-counted.
+
+When executed directly (``python analysis.py``), this script also writes
+``sql/00_setup.sql``, ``sql/q01.sql``–``sql/q12.sql``, and
+``reports/Zippto-answers.md``.
+"""
 import csv, json, sqlite3
 from pathlib import Path
 import io, zipfile
 root=Path(__file__).resolve().parent
 from dataset import source
+
+# Load raw CSV tables and cost-sheet JSON into an in-memory SQLite database.
+# Using utf-8-sig safely strips any UTF-8 BOM from exported CSV headers.
 archive=zipfile.ZipFile(source(root))
 db = sqlite3.connect(':memory:')
 def query(sql):
+    """Execute a SQL statement on the shared in-memory database and return all rows."""
     return db.execute(sql).fetchall()
 for name,table in [('orders','raw'),('stores','stores'),('experiment_assignment','assignment'),('cost_rider_by_hour','rates')]:
     with io.TextIOWrapper(archive.open(name+'.csv'),encoding='utf-8-sig',newline='') as f:
@@ -18,6 +48,10 @@ archive.close()
 db.execute("create table costs(goods,pack,night_cost)")
 db.execute("insert into costs values(?,?,?)",tuple(cost[k] for k in
     ['gross_margin_on_goods','packaging_cost_per_order','night_store_cost_per_store_per_night_inr']))
+
+# Shared SQL pipeline defining normalized events, cleaned delivered orders,
+# post-launch economics, fixed store-night charges, and contribution margins.
+# Note: All calculations keep full floating-point precision until display/final rounding.
 setup="""
 -- Store master supplies canonical city. Only Z timestamps need the offset.
 CREATE TABLE events AS

@@ -1,3 +1,8 @@
+"""Overview page for the Zippto Night Owl Streamlit dashboard.
+
+Displays filterable post-launch performance metrics and the fixed-period SQL
+answers for competition questions Q1–Q12.
+"""
 import pandas as pd
 import streamlit as st
 
@@ -9,6 +14,12 @@ shell()
 
 @st.cache_data
 def load():
+    """Load post-launch delivered orders, Q1–Q12 answers, and shared setup SQL.
+
+    Fixed nightly store costs are allocated across each store-night's deliveries
+    *before* dashboard filters apply so selecting a subset of cities, weeks, or
+    experiment groups preserves the original per-order store cost burden.
+    """
     import runpy
     from pathlib import Path
 
