@@ -99,11 +99,11 @@ The free-delivery experiment compares `control` (20,902 users) and `free_deliver
 - **Before-store vs. allocated margin**: Pre-store contribution isolates the incremental pricing effect of waiving delivery fees when stores are already open. Allocated margin divides shared store-night fixed costs across deliveries, linking customers together.
 - **Scope limitation**: The experiment tests the *fee waiver* only—it cannot measure the causal profit of opening stores overnight.
 - **Novelty trend**: A within-user change metric (`weeks 5–8 mean − weeks 1–4 mean`) checks whether the lift decayed over time.
-- **Daytime spillover**: Compares pre- and post-launch daytime orders both across self-selected cohorts (descriptive only; cannot prove causality) and across the randomized waiver arms (causal test of the waiver on daytime demand).
+- **Daytime spillover (Bonus Feature 1)**: Compares pre- and post-launch daytime orders both across self-selected cohorts (descriptive only; cannot prove causality) and across the randomized waiver arms (causal test of the waiver on daytime demand).
 
 ---
 
-## 7. Forecasting Methodology
+## 7. Forecasting Methodology (Bonus Feature 2)
 
 `growth.py` forecasts aggregate weekly night orders across all four cities for the four weeks immediately following the dataset (**23 November – 20 December 2026**):
 
@@ -116,7 +116,7 @@ The free-delivery experiment compares `control` (20,902 users) and `free_deliver
 
 ---
 
-## 8. Chatbot Architecture (`ask_data.py`)
+## 8. Chatbot Architecture — Ask the Data (Bonus Feature 3)
 
 The **Ask the Data** assistant runs entirely locally without any LLM or external API:
 

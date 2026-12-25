@@ -108,17 +108,27 @@ Full mathematical derivations and statistical rules live in [docs/METHODOLOGY.md
 
 ---
 
-## Dashboard Pages & Three Bonus Features
+## Official Requirements, Dashboard Pages & Bonus Features
 
-| Page | Purpose |
-|---|---|
-| `app.py` (Overview) | KPI cards, weekly/city charts, filterable breakdown (City/Store/Hour), CSV export, and fixed-period Q1–Q12 SQL tab. |
-| `pages/1_Experiment.py` | Full 42,000-user A/B analysis with SRM check, delta-method AOV errors, 95% CIs, and weekly novelty curve. |
-| `pages/2_Data_Quality.py` | Step-by-step cleaning audit from 340,249 raw rows to 316,981 delivered orders and UTC/IST boundary notes. |
-| `pages/3_Unit_Economics.py` | Per-order waterfall chart, full cost-sheet bridge table, and city comparison including all 896 scheduled store-nights. |
-| **Bonus 1:** `pages/4_Daytime_Behaviour.py` | Pre- vs. post-launch daytime order analysis across cohorts (descriptive) and randomized waiver arms (`+0.033`, 95% CI `−0.026` to `+0.091`). |
-| **Bonus 2:** `pages/5_Night_Forecast.py` | Four-week post-dataset night demand forecast (**23 Nov – 20 Dec 2026**: `3,538/week`, **14,152 total**) selected by expanding-window rolling validation (`Last week`, MAE `37.21`). |
-| **Bonus 3:** `pages/6_Ask_the_Data.py` | Local, API-key-free analytics assistant using TF-IDF matching, contextual follow-ups, approved read-only SQLite templates (`PRAGMA query_only=ON`), and inline charts. |
+### Mandatory Requirements (100 marks)
+
+| ID | Requirement | Marks | Where to Verify |
+|---|---|---|---|
+| **M1** | Data Quality | 12 | `pages/2_Data_Quality.py`, `audit_metrics.py`, `analysis.py` — traces `340,249` raw rows to `316,981` delivered orders (`102,359` city fixes, `102,224` UTC→IST shifts, `3,702` duplicates, `900` tests, `8,661` cancellations, `10,005` refunds matched). |
+| **M2** | Unit Economics | 18 | `pages/3_Unit_Economics.py`, `audit_metrics.py` — per-order waterfall and cost-sheet bridge (`22% × (GMV − discount) + delivery_fee − rider − ₹7 packaging`), including all `896` enabled store-nights (`16 × 56 × ₹2,300 = ₹20,60,800`). |
+| **M3** | All 12 Business Questions with SQL | 20 | `sql/00_setup.sql`, `sql/q01.sql`–`q12.sql`, [reports/Zippto-answers.md](reports/Zippto-answers.md), [reports/Night-Owl-report.pdf](reports/Night-Owl-report.pdf) (pages 5–7), and Overview SQL tab. |
+| **M4** | Experiment Analysis | 20 | `pages/1_Experiment.py`, `experiment.py` — all `42,000` assigned users, SRM check (`p = 0.339`), pre-launch balance (`p = 0.826`), delta-method AOV errors, 95% CIs, weekly novelty decay, and unrounded `+14.85%` lift. |
+| **M5** | Interactive Dashboard | 12 | `app.py` (Overview) & multi-page navigation — KPI cards for **orders, GMV, AOV, margin per order, repeat rate, and on-time %**; interactive filters for **city, hour band, week, and experiment group**; **interactive drill-down** by City, Store, or Hour with CSV export and weekly/city charts. |
+| **M6** | One-page CFO Memo | 10 | [reports/CFO-memo.pdf](reports/CFO-memo.pdf) (and page 1 of [reports/Night-Owl-report.pdf](reports/Night-Owl-report.pdf)) — **exactly one page** covering the **business decision** (pause expansion & keep standard delivery fees), **three pieces of evidence** (1: `₹6.32 lakh` overnight loss across `29,343` orders; 2: concentrated city losses led by Hyderabad `−₹52.14` and Gurugram `−₹50.65`; 3: free-delivery waiver lifted orders `14.85%` while cutting pre-store contribution `₹12.48`/user), and **risks & decision rule**. |
+| **M7** | AI Judgment | 8 | [AI_USAGE_LOG.md](AI_USAGE_LOG.md) and `check_analytics.py` — genuine AI-assisted build history, detected errors (Q12 double rounding, chat test entrypoint, forecast chronology, duplicate chart key), and verification limits. |
+
+### Bonus Features (+30 marks collectively)
+
+| Bonus | Feature | Implementation |
+|---|---|---|
+| **Bonus 1** | Daytime ordering behaviour of night customers | `pages/4_Daytime_Behaviour.py`, `growth.py` — pre- vs. post-launch daytime order comparison across cohorts (descriptive) and randomized waiver arms (`+0.033`, 95% CI `−0.026` to `+0.091`). |
+| **Bonus 2** | Four-week night demand forecasting | `pages/5_Night_Forecast.py`, `growth.py` — post-dataset forecast (**23 Nov – 20 Dec 2026**: `3,538/week`, **14,152 total**) selected by expanding-window rolling validation (`Last week`, MAE `37.21`). |
+| **Bonus 3** | Ask-the-data conversational chatbot | `pages/6_Ask_the_Data.py`, `ask_data.py` — local, API-key-free analytics assistant using TF-IDF matching, contextual follow-ups, approved read-only SQLite templates (`PRAGMA query_only=ON`), and inline charts. |
 
 ---
 

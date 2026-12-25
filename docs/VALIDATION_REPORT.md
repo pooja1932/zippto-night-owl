@@ -81,3 +81,27 @@ Actual titles verified:
 | No credentials or raw datasets tracked by Git | **PASS** | `git ls-files` contains zero `.zip`, `.csv`, `.env`, or `secrets.toml` files. |
 | Dataset loader fallback & SHA-256 verification | **PASS (cached path)** | Calling `dataset.source(empty_tmp_dir)` returned the cached temp archive (`9,098,609` bytes) matching digest `51695f15...2946e`. *(Fresh network download was not forced inside the offline sandbox.)* |
 | Git commit history across development days | **PASS** | Genuine commits spanning `2026-12-21` (2), `2026-12-22` (6), `2026-12-23` (1), and `2026-12-24` (1), plus today's uncommitted documentation updates. |
+
+---
+
+## 4. Official Competition Requirements Verification
+
+### Mandatory Requirements (100 marks)
+
+| ID | Requirement | Marks | Status | Verified Implementation Evidence |
+|---|---|---|---|---|
+| **M1** | Data Quality | 12 | **PASS** | `pages/2_Data_Quality.py`, `audit_metrics.py`, `analysis.py`; verified by `check_analytics.py` Checks `01`–`07`. |
+| **M2** | Unit Economics | 18 | **PASS** | `pages/3_Unit_Economics.py`, `audit_metrics.py`; all `896` enabled store-nights charged (`₹20,60,800`), verified by Checks `08`–`09` and `15`. |
+| **M3** | All 12 Business Questions with SQL | 20 | **PASS** | `sql/00_setup.sql`, `sql/q01.sql`–`q12.sql`, `reports/Zippto-answers.md`, `reports/Night-Owl-report.pdf` (pages 5–7), Overview SQL tab. |
+| **M4** | Experiment Analysis | 20 | **PASS** | `pages/1_Experiment.py`, `experiment.py` (42,000 assigned users, SRM, 95% CIs, delta-method AOV, weekly trend); verified by Checks `10`–`12`. |
+| **M5** | Interactive Dashboard | 12 | **PASS** | `app.py` (Overview) — **KPIs:** delivered orders, GMV, AOV, margin per order, repeat rate, and on-time %; **Filters:** city, hour band, week, and experiment group; **Interactive drill-down:** City / Store / Hour radio breakdown with CSV download; verified by `check.py` and `check_pages.py`. |
+| **M6** | One-page CFO Memo | 10 | **PASS** | `reports/CFO-memo.pdf` (1 page, `45,365` bytes) & Page 1 of `reports/Night-Owl-report.pdf` — contains the **business decision** (pause expansion & keep delivery fees), **three pieces of evidence** (`01` ₹6.32 lakh overnight loss; `02` city-level loss concentration; `03` free-delivery +14.85% orders vs. −₹12.48 pre-store contribution/user), and **risks & decision rule**. |
+| **M7** | AI Judgment | 8 | **PASS** | `AI_USAGE_LOG.md` documenting genuine AI-assisted work, detected defects, corrections, and verification limits, backed by `check_analytics.py`. |
+
+### Bonus Features (+30 marks collectively)
+
+| Bonus | Feature | Status | Verified Implementation Evidence |
+|---|---|---|---|
+| **Bonus 1** | Daytime ordering behaviour of night customers | **PASS** | `pages/4_Daytime_Behaviour.py`, `growth.py` — pre- vs. post-launch cohort comparison and randomized waiver CI; rendered cleanly by `check_pages.py`. |
+| **Bonus 2** | Four-week night demand forecasting | **PASS** | `pages/5_Night_Forecast.py`, `growth.py` — rolling-validation baseline selection (`Last week`, MAE `37.21`, `14,152` 4-week total); verified by Checks `13`–`14` and `check_chat.py`. *(Bonus feature only.)* |
+| **Bonus 3** | Ask-the-data conversational chatbot | **PASS** | `pages/6_Ask_the_Data.py`, `ask_data.py` — local TF-IDF router, read-only SQLite templates (`PRAGMA query_only=ON`), multi-turn context; verified by `check_chat.py`. |
